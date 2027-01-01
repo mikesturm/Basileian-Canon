@@ -31,6 +31,7 @@ app.
 | `old-testament.test.cjs` | Old Testament reader, Hebrew study, text size and line spacing |
 | `notes.test.cjs` | highlight colours, Notes grouping, search, filters, export, print |
 | `greek-placement.test.cjs` | inline Greek lands once per verse, never inside footnotes |
+| `passage-text.test.cjs` | every passage shows the full text of the verses it cites, nothing more |
 
 `helpers.cjs` holds the shared pieces (web server, phone/desktop browsers,
 tapping a verse); `run.cjs` runs the files and prints a summary.
