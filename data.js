@@ -11867,7 +11867,7 @@ window.BASILEIAN_DATA = {
     ]
    },
    "paragraphs": [
-    "[[SOURCE:Mark 8:31–38, 9:1]] Then Jesus began to teach them that the Son of Man must suffer many things and be rejected by the elders, chief priests, and experts in the law, and be killed, and after three days rise again. He spoke openly about this. So Peter took him aside and began to rebuke him. But after turning and looking at his disciples, he rebuked Peter and said, “Get behind me, Satan. You are not setting your mind on God’s interests, but on man’s.” And he said to them, “I tell you the truth, there are some standing here who will not experience death before they see the kingdom of God come with power.”",
+    "[[SOURCE:Mark 8:31–38, 9:1]] Then Jesus began to teach them that the Son of Man must suffer many things and be rejected by the elders, chief priests, and experts in the law, and be killed, and after three days rise again. He spoke openly about this. So Peter took him aside and began to rebuke him. But after turning and looking at his disciples, he rebuked Peter and said, “Get behind me, Satan. You are not setting your mind on God’s interests, but on man’s.” Then Jesus called the crowd, along with his disciples, and said to them, “If anyone wants to become my follower, he must deny himself, take up his cross, and follow me. For whoever wants to save his life will lose it, but whoever loses his life because of me and because of the gospel will save it. For what benefit is it for a person to gain the whole world, yet forfeit his life? What can a person give in exchange for his life? For if anyone is ashamed of me and my words in this adulterous and sinful generation, the Son of Man will also be ashamed of him when he comes in the glory of his Father with the holy angels.” And he said to them, “I tell you the truth, there are some standing here who will not experience death before they see the kingdom of God come with power.”",
     "[[SOURCE:Matthew 16:21–28]] From that time on Jesus began to show his disciples that he must go to Jerusalem and suffer many things at the hands of the elders, chief priests, and experts in the law, and be killed, and on the third day be raised. So Peter took him aside and began to rebuke him: “God forbid, Lord! This must not happen to you!” But he turned and said to Peter, “Get behind me, Satan! You are a stumbling block to me, because you are not setting your mind on God’s interests, but on man’s.” Then Jesus said to his disciples, “If anyone wants to become my follower, he must deny himself, take up his cross, and follow me. For whoever wants to save his life will lose it, but whoever loses his life because of me will find it. For what does it benefit a person if he gains the whole world but forfeits his life? Or what can a person give in exchange for his life? For the Son of Man will come with his angels in the glory of his Father, and then he will reward each person according to what he has done . I tell you the truth, there are some standing here who will not experience death before they see the Son of Man coming in his kingdom.”",
     "[[SOURCE:Luke 9:22–27]] saying, “The Son of Man must suffer many things and be rejected by the elders, chief priests, and experts in the law, and be killed, and on the third day be raised.” Then he said to them all, “If anyone wants to become my follower, he must deny himself, take up his cross daily, and follow me. For whoever wants to save his life will lose it, but whoever loses his life because of me will save it. For what does it benefit a person if he gains the whole world but loses or forfeits himself? For whoever is ashamed of me and my words, the Son of Man will be ashamed of that person when he comes in his glory and in the glory of the Father and of the holy angels. But I tell you most certainly, there are some standing here who will not experience death before they see the kingdom of God.”"
    ],
@@ -11889,6 +11889,36 @@ window.BASILEIAN_DATA = {
      "book": "mark",
      "chapter": "8",
      "verse": 33
+    },
+    {
+     "id": "mark.8.34",
+     "book": "mark",
+     "chapter": "8",
+     "verse": 34
+    },
+    {
+     "id": "mark.8.35",
+     "book": "mark",
+     "chapter": "8",
+     "verse": 35
+    },
+    {
+     "id": "mark.8.36",
+     "book": "mark",
+     "chapter": "8",
+     "verse": 36
+    },
+    {
+     "id": "mark.8.37",
+     "book": "mark",
+     "chapter": "8",
+     "verse": 37
+    },
+    {
+     "id": "mark.8.38",
+     "book": "mark",
+     "chapter": "8",
+     "verse": 38
     },
     {
      "id": "mark.9.1",

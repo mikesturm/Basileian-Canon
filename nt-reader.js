@@ -84,114 +84,59 @@
     return { ch: defaultCh, v: parseInt(t, 10) };
   }
 
-  // Scan an HTML string for verse spans and return an array of {ch, v, inRange}.
-  function scanVerseSpans(html, chapter, fromV, toV) {
-    const result = [];
-    const re = /<span\s+class="verse">([^<]+)<\/span>/g;
-    let m;
-    while ((m = re.exec(html)) !== null) {
-      const { ch, v } = parseRef(m[1], chapter);
-      result.push({ ch, v, inRange: ch === chapter && v >= fromV && v <= toV });
-    }
-    return result;
-  }
-
-  // Extract only the in-range portion from an element's innerHTML string.
-  // Returns the joined HTML of verse spans + following text that are within the range.
-  function extractInRange(innerHTML, chapter, fromV, toV) {
+  // Split a paragraph's innerHTML at its verse numbers. Each piece carries the
+  // verse it belongs to; text before the first number continues `current`, the
+  // verse the previous paragraph ended in.
+  function splitByVerse(innerHTML, chapter, current) {
     const segs = [];
-    let last = 0;
     const re = /<span\s+class="verse">([^<]+)<\/span>/g;
+    let verse = current;
+    let start = 0;
     let m;
     while ((m = re.exec(innerHTML)) !== null) {
-      if (m.index > last) {
-        segs.push({ kind: 'text', html: innerHTML.slice(last, m.index) });
-      }
-      const { ch, v } = parseRef(m[1], chapter);
-      segs.push({
-        kind: 'verse',
-        html: m[0],
-        inRange: ch === chapter && v >= fromV && v <= toV,
-      });
-      last = m.index + m[0].length;
+      if (m.index > start) segs.push({ verse: verse, html: innerHTML.slice(start, m.index) });
+      verse = parseRef(m[1], chapter);
+      start = m.index;
     }
-    if (last < innerHTML.length) {
-      segs.push({ kind: 'text', html: innerHTML.slice(last) });
-    }
-
-    let active = false;
-    const parts = [];
-    for (const seg of segs) {
-      if (seg.kind === 'verse') {
-        active = seg.inRange;
-        if (active) parts.push(seg.html);
-      } else if (active) {
-        parts.push(seg.html);
-      }
-    }
-    return parts.join('');
+    if (start < innerHTML.length) segs.push({ verse: verse, html: innerHTML.slice(start) });
+    return { segs: segs, last: verse };
   }
 
-  // Build the passage HTML for a verse range from a parsed chapter document.
+  function hasText(html) {
+    return html.replace(/<[^>]*>/g, '').trim() !== '';
+  }
+
+  // Build the passage HTML for a verse range. `pages` is a list of
+  // {doc, chapter}: normally just the chapter's own file, plus the next one
+  // when the chapter's last verses are stored there (see getRangeContent).
   // Returns an HTML string (may be empty if no matching verses found).
-  function extractVerseRange(doc, chapter, fromV, toV) {
-    const body = doc.querySelector('body');
-    if (!body) return '';
-
+  function extractVerseRange(pages, chapter, fromV, toV) {
+    const inRange = ref => !!ref && ref.ch === chapter && ref.v >= fromV && ref.v <= toV;
     const parts = [];
-    const pending = []; // buffered elements (paragraphtitles) flushed on first in-range content
-    let collecting = false;
 
-    for (const child of body.children) {
-      const tag = child.tagName.toLowerCase();
-      if (tag === 'h1') continue;
+    for (const page of pages) {
+      const body = page.doc.querySelector('body');
+      if (!body) continue;
+      let current = null; // verse the text so far ended in
+      let titles = [];    // headings waiting for the passage's first paragraph
 
-      // Paragraphtitle elements always go to pending; they are flushed when the
-      // following bodytext is in range, and discarded when it's out of range.
-      if (child.classList.contains('paragraphtitle')) {
-        pending.push(child.outerHTML);
-        continue;
-      }
-
-      const childHtml = child.outerHTML;
-      const spans = scanVerseSpans(childHtml, chapter, fromV, toV);
-
-      if (!spans.length) {
-        // No verse spans (e.g., otpoetry continuation)
-        if (collecting) {
-          parts.push(childHtml);
-        } else {
-          pending.push(childHtml);
+      for (const child of body.children) {
+        if (child.tagName.toLowerCase() === 'h1') continue;
+        if (child.classList.contains('paragraphtitle')) {
+          titles.push(child.outerHTML);
+          continue;
         }
-        continue;
-      }
 
-      const hasInRange = spans.some(s => s.inRange);
-
-      if (!hasInRange) {
-        if (collecting && spans.some(s => s.ch === chapter && s.v > toV)) {
-          // Passed the end of our range
-          break;
+        const split = splitByVerse(child.innerHTML, page.chapter, current);
+        current = split.last;
+        const kept = split.segs.filter(seg => inRange(seg.verse)).map(seg => seg.html).join('');
+        if (hasText(kept)) {
+          const classAttr = child.getAttribute('class') || '';
+          if (!parts.length) parts.push(...titles);
+          parts.push('<p class="' + classAttr + '">' + kept + '</p>');
         }
-        // All verses before our range: discard pending, reset
-        pending.length = 0;
-        collecting = false;
-        continue;
+        titles = [];
       }
-
-      // This element has in-range verses.
-      if (!collecting) {
-        // Flush buffered titles/prose that precede the first in-range element.
-        parts.push(...pending.splice(0));
-        collecting = true;
-      }
-
-      const trimmed = extractInRange(child.innerHTML, chapter, fromV, toV);
-      const classAttr = child.getAttribute('class') || '';
-      parts.push('<p class="' + classAttr + '">' + trimmed + '</p>');
-
-      // Stop if this element also contains a verse past our range.
-      if (spans.some(s => s.ch === chapter && s.v > toV)) break;
     }
 
     if (!parts.length) return '';
@@ -232,6 +177,22 @@
     return result;
   }
 
+  function fileUrl(n, suffix) {
+    return 'NT-Material/file' + n + (suffix || '') + '.xhtml';
+  }
+
+  // "NET Bible 2.1 Mark 9" → "NET Bible 2.1 Mark"
+  function bookTitle(doc) {
+    return doc.title.trim().replace(/\s+\d+$/, '');
+  }
+
+  function hasVerse(doc, chapter, verse) {
+    return [...doc.querySelectorAll('span.verse')].some(function (span) {
+      const ref = parseRef(span.textContent, chapter);
+      return ref.ch === chapter && ref.v === verse;
+    });
+  }
+
   /**
    * Fetch verse-range HTML and notes for one parallel ref entry.
    *
@@ -245,16 +206,26 @@
     const n = getFileNum(bookKey, chapter);
     if (n == null) return null;
 
-    const mainUrl = 'NT-Material/file' + n + '.xhtml';
-    const notesUrl = 'NT-Material/file' + n + '_notes.xhtml';
+    const pages = [{ doc: await fetchAndParse(fileUrl(n)), chapter: chapter }];
+    const noteFiles = [n];
 
-    const [chDoc, notesDoc] = await Promise.all([
-      fetchAndParse(mainUrl),
-      fetchAndParse(notesUrl).catch(function () { return null; }),
-    ]);
+    // NET paragraphs that run over a chapter break are stored whole in the next
+    // chapter's file: Mark 8:34–38 sits with 9:1. Look there when the range
+    // isn't complete.
+    if (!hasVerse(pages[0].doc, chapter, toV)) {
+      const nextDoc = await fetchAndParse(fileUrl(n + 1)).catch(function () { return null; });
+      if (nextDoc && bookTitle(nextDoc) === bookTitle(pages[0].doc)) {
+        pages.push({ doc: nextDoc, chapter: chapter + 1 });
+        noteFiles.push(n + 1);
+      }
+    }
 
-    const html = extractVerseRange(chDoc, chapter, fromV, toV);
-    const notes = notesDoc ? extractNotes(notesDoc) : {};
+    const notesDocs = await Promise.all(noteFiles.map(function (num) {
+      return fetchAndParse(fileUrl(num, '_notes')).catch(function () { return null; });
+    }));
+
+    const html = extractVerseRange(pages, chapter, fromV, toV);
+    const notes = Object.assign({}, ...notesDocs.filter(Boolean).map(extractNotes));
 
     return { html: html, notes: notes };
   }

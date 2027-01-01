@@ -1,4 +1,4 @@
-const CACHE_NAME = "basileian-reader-v20-20261103-lexicon-refs";
+const CACHE_NAME = "basileian-reader-v21-20270101-verses";
 const ASSETS = [
   "./",
   "./index.html",
